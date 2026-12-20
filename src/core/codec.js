@@ -56,3 +56,49 @@ export function fromBase64(b64) {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return bytesToUtf8(out);
 }
+
+export function toBase64Url(str) {
+  return toBase64(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function fromBase64Url(input) {
+  const s = String(input).replace(/-/g, '+').replace(/_/g, '/');
+  return fromBase64(s);
+}
+
+export function hexToBytes(hex) {
+  const clean = String(hex).trim().replace(/^0x/i, '').replace(/\s+/g, '');
+  if (clean.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(clean)) {
+    throw new Error('Invalid hexadecimal string');
+  }
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+export function formatJsonText(raw, spaces = 2) {
+  try {
+    const parsed = JSON.parse(raw);
+    return { ok: true, formatted: JSON.stringify(parsed, null, spaces), parsed };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+
+export function convertTimestamp(raw) {
+  const text = String(raw).trim();
+  if (!text) throw new Error('Empty timestamp value');
+  if (/^-?\d+(\.\d+)?$/.test(text)) {
+    const num = Number(text);
+    const ms = Math.abs(num) < 1e11 ? num * 1000 : num;
+    const d = new Date(ms);
+    if (Number.isNaN(d.getTime())) throw new Error('Timestamp out of range');
+    return { epochSec: Math.floor(ms / 1000), epochMs: Math.round(ms), isoUtc: d.toISOString() };
+  }
+  const parsed = Date.parse(text);
+  if (Number.isNaN(parsed)) throw new Error('Invalid date/epoch string');
+  return { epochSec: Math.floor(parsed / 1000), epochMs: parsed, isoUtc: new Date(parsed).toISOString() };
+}
