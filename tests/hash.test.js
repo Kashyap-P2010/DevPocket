@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sha256Hex, hmacSha256Hex } from '../src/core/hash.js';
+import { sha256Hex, hmacSha256Hex, constantTimeEqualBytes } from '../src/core/hash.js';
+import { utf8ToBytes } from '../src/core/codec.js';
 
 
 test('sha256 matches NIST FIPS 180-4 test vectors', () => {
@@ -20,4 +21,11 @@ test('hmacSha256Hex matches RFC 4231 test cases', () => {
   );
   const longKey = new Uint8Array(131).fill(0xaa);
   assert.equal(hmacSha256Hex(longKey, 'long-key-check').length, 64);
+});
+
+test('constantTimeEqualBytes rejects mismatched lengths and differing bytes', () => {
+  assert.equal(constantTimeEqualBytes(utf8ToBytes('abcd'), utf8ToBytes('abcd')), true);
+  assert.equal(constantTimeEqualBytes(utf8ToBytes('abcd'), utf8ToBytes('xbcd')), false);
+  assert.equal(constantTimeEqualBytes(utf8ToBytes('abcd'), utf8ToBytes('abce')), false);
+  assert.equal(constantTimeEqualBytes(utf8ToBytes('abc'), utf8ToBytes('abcd')), false);
 });
