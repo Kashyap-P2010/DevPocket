@@ -22,6 +22,7 @@ function parseToken(tok, minVal, maxVal, names) {
   if (names && Object.hasOwn(names, low)) return names[low];
   let v = Number.parseInt(tok, 10);
   if (Number.isNaN(v)) throw new Error(`Invalid cron token '${tok}'`);
+  if (minVal === 0 && maxVal === 6 && v === 7) v = 0;
   if (v < minVal || v > maxVal) throw new Error(`Cron value ${v} out of range [${minVal}..${maxVal}]`);
   return v;
 }

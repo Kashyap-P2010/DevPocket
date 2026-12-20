@@ -27,6 +27,12 @@ test('nextCronRuns computes UTC occurrences accurately', () => {
   ]);
 });
 
+test('parseCron normalizes Sunday token 7 to 0', () => {
+  const runs = nextCronRuns('0 0 * * 7', 1, new Date('2026-06-13T12:00:00Z'));
+  assert.equal(runs[0], '2026-06-14T00:00:00.000Z');
+  assert.equal(new Date(runs[0]).getUTCDay(), 0);
+});
+
 test('describeCron summarizes 5 and 6 field schedules', () => {
   assert.match(describeCron('*/15 9-17 * * MON-FRI'), /every 15 minute/);
   assert.match(describeCron('@daily'), /at minute 0, during hour 0/);
