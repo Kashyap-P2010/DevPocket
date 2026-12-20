@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCron, nextCronRuns } from '../src/core/cron.js';
+import { parseCron, nextCronRuns, describeCron } from '../src/core/cron.js';
 
 
 test('parseCron expands aliases and weekday ranges', () => {
@@ -20,4 +20,14 @@ test('nextCronRuns computes UTC occurrences accurately', () => {
     '2026-06-01T09:15:00.000Z',
     '2026-06-01T09:30:00.000Z'
   ]);
+  const secRuns = nextCronRuns('*/20 * * * * *', 2, new Date('2026-06-01T09:00:05Z'));
+  assert.deepEqual(secRuns, [
+    '2026-06-01T09:00:20.000Z',
+    '2026-06-01T09:00:40.000Z'
+  ]);
+});
+
+test('describeCron summarizes 5 and 6 field schedules', () => {
+  assert.match(describeCron('*/15 9-17 * * MON-FRI'), /every 15 minute/);
+  assert.match(describeCron('@daily'), /at minute 0, during hour 0/);
 });
