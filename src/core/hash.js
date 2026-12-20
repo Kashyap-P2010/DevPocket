@@ -66,7 +66,37 @@ export function sha256Bytes(input) {
   return digest;
 }
 
-
 export function sha256Hex(input) {
   return bytesToHex(sha256Bytes(input));
+}
+
+export function hmacSha256(keyInput, msgInput) {
+  const keyBytes = typeof keyInput === 'string' ? utf8ToBytes(keyInput) : keyInput;
+  const msgBytes = typeof msgInput === 'string' ? utf8ToBytes(msgInput) : msgInput;
+  const blockSize = 64;
+  let normKey = keyBytes.length > blockSize ? sha256Bytes(keyBytes) : keyBytes;
+  const kPad = new Uint8Array(blockSize);
+  kPad.set(normKey);
+
+  const oKey = new Uint8Array(blockSize);
+  const iKey = new Uint8Array(blockSize);
+  for (let i = 0; i < blockSize; i++) {
+    oKey[i] = kPad[i] ^ 0x5c;
+    iKey[i] = kPad[i] ^ 0x36;
+  }
+
+  const innerInput = new Uint8Array(blockSize + msgBytes.length);
+  innerInput.set(iKey, 0);
+  innerInput.set(msgBytes, blockSize);
+  const innerHash = sha256Bytes(innerInput);
+
+  const outerInput = new Uint8Array(blockSize + innerHash.length);
+  outerInput.set(oKey, 0);
+  outerInput.set(innerHash, blockSize);
+  return sha256Bytes(outerInput);
+}
+
+
+export function hmacSha256Hex(keyInput, msgInput) {
+  return bytesToHex(hmacSha256(keyInput, msgInput));
 }
