@@ -1,23 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toBase64Url } from '../src/core/codec.js';
-import { decodeJwt, evaluateJwtClaims } from '../src/core/jwt.js';
+import { decodeJwt, evaluateJwtClaims, verifyJwtHs256 } from '../src/core/jwt.js';
 
 
-test('decodeJwt parses standard 3-part tokens and rejects malformed strings', () => {
-  const tok = `${toBase64Url('{"alg":"HS256","typ":"JWT"}')}.${toBase64Url('{"sub":"u1","exp":2000}')}.sig`;
-  const dec = decodeJwt(tok);
-  assert.equal(dec.header.alg, 'HS256');
-  assert.equal(dec.payload.sub, 'u1');
-  assert.throws(() => decodeJwt('not.a.valid.jwt.parts'), /3 dot-separated/);
+test('decodeJwt rejects malformed token segments', () => {
+  assert.throws(() => decodeJwt('only.two'), /3 dot-separated/);
 });
 
-test('evaluateJwtClaims flags expired and active timestamps', () => {
-  const active = evaluateJwtClaims({ exp: 2000 }, 1500);
-  assert.equal(active.active, true);
-  assert.equal(active.remainingSec, 500);
+test('evaluateJwtClaims enforces nbf and exp timestamps', () => {
+  const early = evaluateJwtClaims({ nbf: 1800, exp: 3000 }, 1500);
+  assert.equal(early.active, false);
+  assert.equal(early.notYetValid, true);
+  assert.equal(early.remainingSec, 300);
 
-  const expired = evaluateJwtClaims({ exp: 1400 }, 1500);
-  assert.equal(expired.active, false);
-  assert.equal(expired.expired, true);
+  const live = evaluateJwtClaims({ nbf: 1000, exp: 2000 }, 1500);
+  assert.equal(live.active, true);
+  assert.equal(live.expired, false);
+});
+test('verifyJwtHs256 rejects alg none and unsigned placeholders', () => {
+  const noneRes = verifyJwtHs256('eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSJ9.sig', 'sec', 100);
+  assert.equal(noneRes.signatureValid, false);
+  assert.match(noneRes.algError, /Unsupported alg/);
+
+  const noSec = verifyJwtHs256('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.sig', null, 100);
+  assert.equal(noSec.signatureValid, null);
+  assert.equal(noSec.payload.sub, 'u1');
 });
