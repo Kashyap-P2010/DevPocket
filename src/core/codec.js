@@ -1,32 +1,31 @@
-// Zero-dependency UTF-8, CRC32 and hex codec utilities
-const IEEE_CRC_POLY = 0xedb88320;
+// Zero-dependency encoding, CRC32, JSON formatter, and time converters
 const CRC_TABLE = new Uint32Array(256);
-for (let idx = 0; idx < 256; idx++) {
-  let rem = idx;
-  for (let bit = 0; bit < 8; bit++) {
-    rem = (rem & 1) ? (IEEE_CRC_POLY ^ (rem >>> 1)) : (rem >>> 1);
+for (let i = 0; i < 256; i++) {
+  let c = i;
+  for (let b = 0; b < 8; b++) {
+    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
   }
-  CRC_TABLE[idx] = rem >>> 0;
+  CRC_TABLE[i] = c >>> 0;
 }
 
-const textEnc = new TextEncoder();
-const textDec = new TextDecoder();
+const enc = new TextEncoder();
+const dec = new TextDecoder();
 
 export function utf8ToBytes(str) {
-  return textEnc.encode(String(str));
+  return enc.encode(String(str));
 }
 
 export function bytesToUtf8(bytes) {
-  return textDec.decode(bytes);
+  return dec.decode(bytes);
 }
 
 export function crc32Hex(input) {
-  const payload = typeof input === 'string' ? utf8ToBytes(input) : input;
-  let state = 0xffffffff;
-  for (let pos = 0; pos < payload.length; pos++) {
-    state = CRC_TABLE[(state ^ payload[pos]) & 0xff] ^ (state >>> 8);
+  const buf = typeof input === 'string' ? utf8ToBytes(input) : input;
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    crc = CRC_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
   }
-  return ((state ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
+  return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
 }
 
 export function bytesToHex(bytes, sep = '') {
@@ -35,4 +34,25 @@ export function bytesToHex(bytes, sep = '') {
     hexChunks.push(bytes[offset].toString(16).padStart(2, '0'));
   }
   return hexChunks.join(sep);
+}
+
+export function toBase64(str) {
+  const bytes = utf8ToBytes(str);
+  if (typeof Buffer !== 'undefined') {
+    return Buffer.from(bytes).toString('base64');
+  }
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+export function fromBase64(b64) {
+  const clean = String(b64).trim();
+  if (typeof Buffer !== 'undefined') {
+    return bytesToUtf8(Buffer.from(clean, 'base64'));
+  }
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return bytesToUtf8(out);
 }
