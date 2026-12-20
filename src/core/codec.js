@@ -88,7 +88,6 @@ export function formatJsonText(raw, spaces = 2) {
   }
 }
 
-
 export function convertTimestamp(raw) {
   const text = String(raw).trim();
   if (!text) throw new Error('Empty timestamp value');
@@ -102,4 +101,27 @@ export function convertTimestamp(raw) {
   const parsed = Date.parse(text);
   if (Number.isNaN(parsed)) throw new Error('Invalid date/epoch string');
   return { epochSec: Math.floor(parsed / 1000), epochMs: parsed, isoUtc: new Date(parsed).toISOString() };
+}
+
+
+export function diffJsonValues(leftObj, rightObj, prefix = '') {
+  const diffs = [];
+  if (leftObj === rightObj) return diffs;
+  const isObj = (v) => v !== null && typeof v === 'object';
+  if (!isObj(leftObj) || !isObj(rightObj) || Array.isArray(leftObj) !== Array.isArray(rightObj)) {
+    diffs.push({ path: prefix || '$', kind: 'changed', before: leftObj, after: rightObj });
+    return diffs;
+  }
+  const keys = new Set([...Object.keys(leftObj), ...Object.keys(rightObj)]);
+  for (const k of Array.from(keys).sort()) {
+    const p = prefix ? `${prefix}.${k}` : k;
+    if (!Object.hasOwn(leftObj, k)) {
+      diffs.push({ path: p, kind: 'added', before: undefined, after: rightObj[k] });
+    } else if (!Object.hasOwn(rightObj, k)) {
+      diffs.push({ path: p, kind: 'removed', before: leftObj[k], after: undefined });
+    } else {
+      diffs.push(...diffJsonValues(leftObj[k], rightObj[k], p));
+    }
+  }
+  return diffs;
 }
