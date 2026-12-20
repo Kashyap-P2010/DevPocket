@@ -16,3 +16,9 @@ test('evaluateRegex catches malformed syntax without crashing', () => {
   assert.equal(bad.ok, false);
   assert.ok(bad.error.length > 0);
 });
+
+test('evaluateRegex advances past zero-width matches safely', () => {
+  const res = evaluateRegex('a*', 'g', 'aba', 20);
+  assert.equal(res.ok, true);
+  assert.ok(res.count >= 3 && res.count <= 4);
+});

@@ -23,6 +23,7 @@ export function evaluateRegex(pattern, flagsStr, sampleText, maxMatches = 200) {
         groups: m.slice(1),
         named: m.groups ? { ...m.groups } : null
       });
+      if (m[0].length === 0) rx.lastIndex += 1;
     }
   } else {
     const m = rx.exec(text);
