@@ -1,4 +1,4 @@
-import { fromBase64Url, utf8ToBytes } from './codec.js';
+import { fromBase64Url, toBase64Url, utf8ToBytes } from './codec.js';
 import { hmacSha256, constantTimeEqualBytes } from './hash.js';
 
 
@@ -50,4 +50,16 @@ export function verifyJwtHs256(token, secret, nowSec = Math.floor(Date.now() / 1
   const expectedSig = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const signatureValid = constantTimeEqualBytes(utf8ToBytes(expectedSig), utf8ToBytes(decoded.signature));
   return { ...decoded, ...status, signatureValid };
+}
+
+export function signJwtHs256(payload, secret, headerExtra = {}) {
+  const hdr = toBase64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT', ...headerExtra }));
+  const body = toBase64Url(JSON.stringify(payload));
+  const signingInput = `${hdr}.${body}`;
+  const mac = hmacSha256(String(secret), signingInput);
+  const b64 = (typeof Buffer !== 'undefined')
+    ? Buffer.from(mac).toString('base64')
+    : btoa(String.fromCharCode(...mac));
+  const sig = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${signingInput}.${sig}`;
 }
