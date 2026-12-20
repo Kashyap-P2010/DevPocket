@@ -63,7 +63,8 @@ export function toBase64Url(str) {
 
 export function fromBase64Url(input) {
   const s = String(input).replace(/-/g, '+').replace(/_/g, '/');
-  return fromBase64(s);
+  const pad = (4 - (s.length % 4)) % 4;
+  return fromBase64(s + '='.repeat(pad));
 }
 
 export function hexToBytes(hex) {

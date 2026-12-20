@@ -38,6 +38,8 @@ test('base64url handles JWT headers without padding', () => {
   assert.equal(enc.includes('='), false);
   assert.equal(fromBase64Url(enc), hdr);
   assert.equal(fromBase64Url(toBase64Url('>>>???')), '>>>???');
+  assert.equal(fromBase64Url('YWI'), 'ab');
+  assert.equal(fromBase64Url('YQ'), 'a');
 });
 
 test('hexToBytes rejects malformed hex and decodes valid hex', () => {
