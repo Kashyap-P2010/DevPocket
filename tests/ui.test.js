@@ -73,6 +73,13 @@ test('mountApp switches across workbench tabs without innerHTML', () => {
   assert.equal(app.getActiveTab(), 'regex');
   assert.match(allText(root), /Matches:/);
 
+  app.selectTab('url');
+  assert.equal(app.getActiveTab(), 'url');
+  assert.match(allText(root), /api\.example\.com/);
+  const cidrBtn = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent === 'Calc CIDR')[0];
+  cidrBtn.click();
+  assert.match(allText(root), /192\.168\.10\.255/);
+
   const saveBtns = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent === 'Save');
   assert.ok(saveBtns.length >= 1);
   saveBtns[0].click();

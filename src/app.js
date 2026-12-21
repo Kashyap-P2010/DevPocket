@@ -4,6 +4,7 @@ import { createJwtView } from './ui/jwt_view.js';
 import { createCronView } from './ui/cron_view.js';
 import { createRegexView } from './ui/regex_view.js';
 import { createCodecView } from './ui/codec_view.js';
+import { createUrlView } from './ui/url_view.js';
 
 
 export function mountApp(root, storage = null, docRef = null) {
@@ -70,6 +71,7 @@ export function mountApp(root, storage = null, docRef = null) {
     if (tabId === 'jwt') stage.appendChild(createJwtView(doc, history));
     else if (tabId === 'cron') stage.appendChild(createCronView(doc, history));
     else if (tabId === 'regex') stage.appendChild(createRegexView(doc, history));
+    else if (tabId === 'url') stage.appendChild(createUrlView(doc, history));
     else stage.appendChild(createCodecView(doc, history));
     if (typeof refreshHistory === 'function') histBtn.textContent = `Saved (${history.list().length})`;
   }
@@ -78,6 +80,7 @@ export function mountApp(root, storage = null, docRef = null) {
     ['jwt', 'JWT'],
     ['cron', 'Cron'],
     ['regex', 'Regex'],
+    ['url', 'URL / CIDR'],
     ['codec', 'JSON / Hash']
   ];
 
