@@ -32,3 +32,36 @@ export function evaluateRegex(pattern: string, flags?: string, sampleText?: stri
   matches: Array<{ index: number; end: number; match: string; groups: string[]; named: Record<string, string> | null }>;
   error?: string;
 };
+
+export function parseUrlDetails(rawUrl: string): {
+  protocol: string;
+  host: string;
+  port: string;
+  pathname: string;
+  hash: string;
+  params: Array<{ key: string; value: string }>;
+};
+export function buildUrlWithParams(baseUrl: string, pairs?: Array<{ key: string; value: string }>): string;
+export function ipv4ToInt(ip: string): number;
+export function intToIpv4(num: number): string;
+export function inspectCidr(cidr: string): {
+  input: string;
+  network: string;
+  broadcast: string;
+  netmask: string;
+  firstHost: string;
+  lastHost: string;
+  totalHosts: number;
+  usableHosts: number;
+};
+
+export function createMemoryStorage(): { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
+
+export class HistoryStore {
+  constructor(storage?: { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void } | null, opts?: { key?: string; maxItems?: number });
+  list(): Array<{ id: string; tool: string; label: string; payload: string; pinned: boolean; savedAt: string }>;
+  save(tool: string, label: string, payload: string): Record<string, unknown>;
+  togglePin(id: string): boolean;
+  remove(id: string): boolean;
+  clearUnpinned(): number;
+}
