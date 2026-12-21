@@ -1,4 +1,4 @@
-import { el } from './dom.js';
+import { el, copyPlainText } from './dom.js';
 import { parseUrlDetails, inspectCidr } from '../core/url.js';
 
 
@@ -35,6 +35,8 @@ export function createUrlView(doc, history) {
 
   const btnUrl = el('button', { type: 'button', text: 'Inspect URL', onClick: runUrl, _doc: doc });
   const btnCidr = el('button', { type: 'button', text: 'Calc CIDR', onClick: runCidr, _doc: doc });
+  const btnCopy = el('button', { type: 'button', text: 'Copy Output', _doc: doc });
+  btnCopy.addEventListener('click', () => copyPlainText(outPre.textContent, btnCopy));
   const btnSave = el('button', { type: 'button', text: 'Save', _doc: doc });
   btnSave.addEventListener('click', () => {
     if (history && urlIn.value.trim()) history.save('url', 'URL / CIDR', urlIn.value.trim());
@@ -56,7 +58,7 @@ export function createUrlView(doc, history) {
     el('label', { text: 'URL & Query String', _doc: doc }, [urlIn]),
     el('label', { text: 'IPv4 CIDR Subnet', _doc: doc }, [cidrIn]),
     presetRow,
-    el('div', { className: 'btn-row', _doc: doc }, [btnUrl, btnCidr, btnSave]),
+    el('div', { className: 'btn-row', _doc: doc }, [btnUrl, btnCidr, btnCopy, btnSave]),
     outPre
   ]);
 }
