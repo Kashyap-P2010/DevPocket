@@ -1,4 +1,4 @@
-// Core barrel exposing offline encoding, hashing, JWT and cron utilities
+// Public library barrel exposing all offline DevPocket developer engines
 export {
   utf8ToBytes,
   bytesToUtf8,
@@ -36,3 +36,5 @@ export {
 } from './core/cron.js';
 
 export { evaluateRegex } from './core/regex.js';
+export { parseUrlDetails, buildUrlWithParams, ipv4ToInt, intToIpv4, inspectCidr } from './core/url.js';
+export { createMemoryStorage, HistoryStore } from './core/history.js';
