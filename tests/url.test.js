@@ -39,3 +39,10 @@ test('inspectCidr calculates network, broadcast, and host bounds', () => {
   assert.equal(c32.usableHosts, 1);
   assert.throws(() => inspectCidr('999.1.1.1/24'), /out of range/);
 });
+
+test('inspectCidr handles /0 prefix without JS 32-bit shift wraparound', () => {
+  const all = inspectCidr('0.0.0.0/0');
+  assert.equal(all.netmask, '0.0.0.0');
+  assert.equal(all.broadcast, '255.255.255.255');
+  assert.equal(all.totalHosts, 4294967296);
+});

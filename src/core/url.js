@@ -70,6 +70,18 @@ export function inspectCidr(cidr) {
   if (prefix < 0 || prefix > 32) throw new Error('CIDR prefix must be between 0 and 32');
 
   const ipInt = ipv4ToInt(ipText);
+  if (prefix === 0) {
+    return {
+      input: `${ipText}/${prefix}`,
+      network: '0.0.0.0',
+      broadcast: '255.255.255.255',
+      netmask: '0.0.0.0',
+      firstHost: '0.0.0.1',
+      lastHost: '255.255.255.254',
+      totalHosts: 4294967296,
+      usableHosts: 4294967294
+    };
+  }
   const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
   const networkInt = (ipInt & mask) >>> 0;
   const invMask = (~mask) >>> 0;
