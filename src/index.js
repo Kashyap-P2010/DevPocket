@@ -38,3 +38,5 @@ export {
 export { evaluateRegex } from './core/regex.js';
 export { parseUrlDetails, buildUrlWithParams, ipv4ToInt, intToIpv4, inspectCidr } from './core/url.js';
 export { createMemoryStorage, HistoryStore } from './core/history.js';
+
+export const DEVPOCKET_TOOLS = ['jwt', 'cron', 'regex', 'url', 'codec'];

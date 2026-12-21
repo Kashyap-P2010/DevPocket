@@ -65,3 +65,5 @@ export class HistoryStore {
   remove(id: string): boolean;
   clearUnpinned(): number;
 }
+
+export const DEVPOCKET_TOOLS: string[];
