@@ -1,7 +1,9 @@
 // End-to-end offline DevPocket demonstration script (no network calls)
 import {
+  DEVPOCKET_TOOLS,
   sha256Hex,
   crc32Hex,
+  convertTimestamp,
   signJwtHs256,
   verifyJwtHs256,
   describeCron,
@@ -24,14 +26,17 @@ function runDemo() {
   const cidr = inspectCidr('10.20.30.40/24');
   const urlInfo = parseUrlDetails('https://api.devpocket.local/check?mode=offline&v=1');
   const jsonDiff = diffJsonValues({ port: 8080, tls: false }, { port: 8443, tls: true });
+  const tsInfo = convertTimestamp('1700000000');
 
   const hist = new HistoryStore();
   hist.save('jwt', 'Demo token', token);
   const cliHash = runCliCommand(['hash', 'devpocket-offline']);
 
   process.stdout.write([
+    `Workbench tools     : ${DEVPOCKET_TOOLS.join(', ')}`,
     `SHA-256('devpocket'): ${sha256Hex('devpocket')}`,
     `CRC32('devpocket')  : ${crc32Hex('devpocket')}`,
+    `Timestamp 1700000000: ${tsInfo.isoUtc}`,
     `JWT verified        : ${verified.signatureValid} (active=${verified.active})`,
     `Cron summary        : ${cronDesc} -> next[0]=${cronNext[0]}`,
     `Regex matches       : ${rx.count}`,
