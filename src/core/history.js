@@ -10,6 +10,7 @@ export function createMemoryStorage() {
   };
 }
 
+
 export class HistoryStore {
   constructor(storage = null, opts = {}) {
     this.storage = storage || createMemoryStorage();
@@ -28,6 +29,10 @@ export class HistoryStore {
     }
   }
 
+  _write(items) {
+    this.storage.setItem(this.key, JSON.stringify(items));
+  }
+
   save(tool, label, payload) {
     const items = this.list();
     const entry = {
@@ -40,15 +45,34 @@ export class HistoryStore {
     };
     const filtered = items.filter((it) => !(it.tool === entry.tool && it.payload === entry.payload));
     filtered.unshift(entry);
-    this.storage.setItem(this.key, JSON.stringify(filtered.slice(0, this.maxItems)));
+    const trimmed = [];
+    for (const it of filtered) {
+      if (it.pinned || trimmed.length < this.maxItems) trimmed.push(it);
+    }
+    this._write(trimmed);
     return entry;
+  }
+
+  togglePin(id) {
+    const items = this.list();
+    const hit = items.find((it) => it.id === id);
+    if (!hit) return false;
+    hit.pinned = !hit.pinned;
+    this._write(items);
+    return hit.pinned;
   }
 
   remove(id) {
     const before = this.list();
     const next = before.filter((it) => it.id !== id);
     if (next.length === before.length) return false;
-    this.storage.setItem(this.key, JSON.stringify(next));
+    this._write(next);
     return true;
+  }
+
+  clearUnpinned() {
+    const pinned = this.list().filter((it) => it.pinned);
+    this._write(pinned);
+    return pinned.length;
   }
 }
