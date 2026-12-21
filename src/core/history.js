@@ -38,8 +38,9 @@ export class HistoryStore {
       pinned: false,
       savedAt: new Date().toISOString()
     };
-    items.unshift(entry);
-    this.storage.setItem(this.key, JSON.stringify(items.slice(0, this.maxItems)));
+    const filtered = items.filter((it) => !(it.tool === entry.tool && it.payload === entry.payload));
+    filtered.unshift(entry);
+    this.storage.setItem(this.key, JSON.stringify(filtered.slice(0, this.maxItems)));
     return entry;
   }
 
