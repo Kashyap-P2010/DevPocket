@@ -1,7 +1,7 @@
-import { el, copyPlainText } from './dom.js';
+import { el, copyPlainText, formatByteCount } from './dom.js';
 import {
   formatJsonText, toBase64, fromBase64,
-  crc32Hex, convertTimestamp, diffJsonValues
+  crc32Hex, convertTimestamp, diffJsonValues, utf8ToBytes
 } from '../core/codec.js';
 import { sha256Hex } from '../core/hash.js';
 
@@ -13,6 +13,7 @@ export function createCodecView(doc, history) {
 
   const inputB = doc.createElement('textarea');
   inputB.rows = 3;
+  inputB.placeholder = 'Optional second JSON or Epoch/ISO time';
   inputB.value = '{"env":"prod","port":9090,"tls":true}';
 
   const outPre = el('pre', { text: '', _doc: doc });
@@ -33,7 +34,14 @@ export function createCodecView(doc, history) {
 
   function runHashes() {
     const raw = inputA.value;
-    outPre.textContent = `SHA-256 : ${sha256Hex(raw)}\nCRC-32  : ${crc32Hex(raw)}\nBase64  : ${toBase64(raw)}`;
+    const sizeLabel = formatByteCount(utf8ToBytes(raw).length);
+    outPre.textContent = [
+      `Size    : ${sizeLabel}`,
+      `SHA-256 : ${sha256Hex(raw)}`,
+      `CRC-32  : ${crc32Hex(raw)}`,
+      `Base64  : ${toBase64(raw)}`,
+      `URL Enc : ${encodeURIComponent(raw)}`
+    ].join('\n');
   }
 
   function runDecode() {
@@ -59,15 +67,16 @@ export function createCodecView(doc, history) {
   btnSave.addEventListener('click', () => {
     if (history && inputA.value.trim()) history.save('codec', 'Snippet', inputA.value.trim());
   });
+
   runHashes();
 
   return el('section', { className: 'tool-panel', _doc: doc }, [
-    el('label', { text: 'Primary Input', _doc: doc }, [inputA]),
-    el('label', { text: 'Compare / Timestamp Input', _doc: doc }, [inputB]),
+    el('label', { text: 'Primary Input (JSON / Text / Base64)', _doc: doc }, [inputA]),
+    el('label', { text: 'Compare JSON / Timestamp Input', _doc: doc }, [inputB]),
     el('div', { className: 'btn-row', _doc: doc }, [
       el('button', { type: 'button', text: 'Format JSON', onClick: runFormat, _doc: doc }),
       el('button', { type: 'button', text: 'JSON Diff', onClick: runDiff, _doc: doc }),
-      el('button', { type: 'button', text: 'Hash / B64', onClick: runHashes, _doc: doc }),
+      el('button', { type: 'button', text: 'Hash / B64 / URL', onClick: runHashes, _doc: doc }),
       el('button', { type: 'button', text: 'Decode B64', onClick: runDecode, _doc: doc }),
       el('button', { type: 'button', text: 'Epoch <-> ISO', onClick: runTime, _doc: doc }),
       btnCopy,

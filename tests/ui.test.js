@@ -80,6 +80,9 @@ test('mountApp switches across workbench tabs without innerHTML', () => {
   cidrBtn.click();
   assert.match(allText(root), /192\.168\.10\.255/);
 
+  app.selectTab('codec');
+  assert.match(allText(root), /Size\s+:\s+\d+ B/);
+
   const saveBtns = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent === 'Save');
   assert.ok(saveBtns.length >= 1);
   saveBtns[0].click();

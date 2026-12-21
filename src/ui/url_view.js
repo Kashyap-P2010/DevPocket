@@ -40,11 +40,22 @@ export function createUrlView(doc, history) {
     if (history && urlIn.value.trim()) history.save('url', 'URL / CIDR', urlIn.value.trim());
   });
 
+  const presetRow = el('div', { className: 'btn-row', _doc: doc });
+  for (const cidr of ['10.0.0.0/24', '172.16.40.12/20', '192.168.1.55/28', '10.8.0.1/31']) {
+    const b = el('button', { type: 'button', className: 'preset-btn', text: cidr, _doc: doc });
+    b.addEventListener('click', () => {
+      cidrIn.value = cidr;
+      runCidr();
+    });
+    presetRow.appendChild(b);
+  }
+
   runUrl();
 
   return el('section', { className: 'tool-panel', _doc: doc }, [
     el('label', { text: 'URL & Query String', _doc: doc }, [urlIn]),
     el('label', { text: 'IPv4 CIDR Subnet', _doc: doc }, [cidrIn]),
+    presetRow,
     el('div', { className: 'btn-row', _doc: doc }, [btnUrl, btnCidr, btnSave]),
     outPre
   ]);
