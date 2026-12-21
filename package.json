@@ -1,6 +1,6 @@
 {
   "name": "devpocket",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Offline developer utility workbench for Android and CLI",
   "type": "module",
   "main": "src/index.js",

@@ -22,6 +22,42 @@ export function mountApp(root, storage = null, docRef = null) {
   const histBtn = el('button', { type: 'button', className: 'tab-btn', text: 'Saved (0)', _doc: doc });
   const tabButtons = {};
 
+  function refreshHistory() {
+    clearChildren(histPanel);
+    const items = history.list();
+    histBtn.textContent = `Saved (${items.length})`;
+    if (items.length === 0) {
+      histPanel.appendChild(el('p', { className: 'muted', text: 'No saved snippets yet.', _doc: doc }));
+      return;
+    }
+
+    const clrBtn = el('button', { type: 'button', text: 'Clear Unpinned', _doc: doc });
+    clrBtn.addEventListener('click', () => {
+      history.clearUnpinned();
+      refreshHistory();
+    });
+    histPanel.appendChild(el('div', { className: 'btn-row', _doc: doc }, [clrBtn]));
+
+    for (const item of items) {
+      const rmBtn = el('button', { type: 'button', text: 'Delete', _doc: doc });
+      rmBtn.addEventListener('click', () => {
+        history.remove(item.id);
+        refreshHistory();
+      });
+      const pinBtn = el('button', { type: 'button', text: item.pinned ? 'Unpin' : 'Pin', _doc: doc });
+      pinBtn.addEventListener('click', () => {
+        history.togglePin(item.id);
+        refreshHistory();
+      });
+      const row = el('div', { className: 'hist-row', _doc: doc }, [
+        el('div', { className: 'hist-meta', text: `[${item.tool}] ${item.label} (${item.savedAt.slice(0, 19)}Z)`, _doc: doc }),
+        el('pre', { className: 'hist-body', text: item.payload, _doc: doc }),
+        el('div', { className: 'btn-row', _doc: doc }, [pinBtn, rmBtn])
+      ]);
+      histPanel.appendChild(row);
+    }
+  }
+
   function renderTab(tabId) {
     activeTab = tabId;
     showingHistory = false;

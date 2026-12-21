@@ -73,6 +73,16 @@ test('mountApp switches across workbench tabs without innerHTML', () => {
   assert.equal(app.getActiveTab(), 'regex');
   assert.match(allText(root), /Matches:/);
 
+  const saveBtns = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent === 'Save');
+  assert.ok(saveBtns.length >= 1);
+  saveBtns[0].click();
+  assert.ok(app.history.list().length >= 1);
+
+  const savedBtn = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent.startsWith('Saved ('));
+  assert.equal(savedBtn.length, 1);
+  savedBtn[0].click();
+  assert.match(allText(root), /Pin|Delete|Clear Unpinned/);
+
 });
 
 test('regex preview renders HTML-like tokens as literal text nodes (XSS safe)', () => {
