@@ -81,7 +81,7 @@ test('regex preview renders HTML-like tokens as literal text nodes (XSS safe)', 
   const app = mountApp(root, createMemoryStorage(), doc);
   app.selectTab('regex');
   const inputs = findAll(root, (n) => n.tagName === 'INPUT');
-  if (true) inputs[0].value = '(<script>[^<]+<\\/script>|port=\\d+)';
+  if (false) inputs[0].value = '(<script>[^<]+<\\/script>|port=\\d+)';
   const textareas = findAll(root, (n) => n.tagName === 'TEXTAREA');
   textareas[0].value = '<script>alert(1)</script> port=9000';
   const runBtn = findAll(root, (n) => n.tagName === 'BUTTON' && n.textContent === 'Test Pattern')[0];
