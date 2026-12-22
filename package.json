@@ -1,11 +1,13 @@
 {
   "name": "devpocket",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Offline developer utility workbench for Android and CLI",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:web": "node scripts/prepare_apk.mjs",
+    "preview": "node scripts/preview_server.mjs"
   },
   "license": "MIT",
   "engines": {
