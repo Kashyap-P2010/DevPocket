@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.kashyapp2010.devpocket",
+  "appName": "DevPocket",
+  "webDir": "dist-web",
+  "server": {
+    "androidScheme": "https"
+  }
+}
